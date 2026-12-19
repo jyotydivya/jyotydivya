@@ -1,0 +1,56 @@
+{
+  "username": "jyotydivya",
+  "role": "AI & Full-Stack Developer",
+  "location": "",
+  "status": "Currently building offline-first AI desktop assistants",
+  "taglines": [
+    "Building AI that runs offline, right on your desk.",
+    "Full-stack apps with React, Node & MongoDB.",
+    "Multi-agent simulations & reinforcement learning.",
+    "Turning research ideas into working products."
+  ],
+  "footer_text": "Build. Learn. Repeat.",
+  "profiles": [
+    {
+      "site": "GitHub",
+      "handle": "jyotydivya",
+      "icon": "https://skillicons.dev/icons?i=github"
+    },
+    {
+      "site": "Portfolio",
+      "handle": "myportfolio",
+      "icon": "https://api.iconify.design/mdi/web.svg?color=%238DA2FF"
+    }
+  ],
+  "featured_projects": [
+    {
+      "repo": "D-ASK",
+      "description": "Offline-first native Windows 11 AI assistant with a holographic 3D orb HUD.",
+      "live": null
+    },
+    {
+      "repo": "Campus-EMS",
+      "description": "Full-stack campus event platform with registrations, QR tickets and push alerts.",
+      "live": "https://campus-ems.vercel.app"
+    },
+    {
+      "repo": "Skill-Swap-Hub",
+      "description": "Peer-to-peer skill exchange with real-time chat, sessions and payments.",
+      "live": "https://skill-swap-hub-indol.vercel.app"
+    }
+  ],
+  "galaxy_labels": [
+    "D-ASK",
+    "MoiPet",
+    "HavenSense",
+    "ArchOpt",
+    "Campus-EMS",
+    "Skill-Swap-Hub"
+  ],
+  "galaxy_seconds_per_turn": 180,
+  "short_names": {
+    "Collective-Intelligence": "Collective-Intel",
+    "Selective-Intelligence": "Selective-Intel",
+    "GPU-Accelerated-ML-Inference-Benchmark": "GPU-Benchmark"
+  }
+}
