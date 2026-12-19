@@ -57,16 +57,21 @@ LANG_COLORS = {  # GitHub linguist colours, brightened slightly for dark backgro
 }
 
 VOID, STRUCT, PERI, ORANGE = "#05070D", "#334480", "#8DA2FF", "#ff7a3d"
-SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-MONO = "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
-PIXEL = "'Courier New', Consolas, 'Liberation Mono', monospace"
+# fonts: set them in profile.json -> "fonts" (these are only the defaults)
+FONTS = CFG.get("fonts", {})
+SANS = FONTS.get("text") or "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+MONO = FONTS.get("labels") or "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
+PIXEL = FONTS.get("name") or "'Courier New', Consolas, 'Liberation Mono', monospace"
+NAME_SIZE = FONTS.get("name_size", 60)
+HELLO_SIZE = FONTS.get("hello_size", 13)
+ROLE_SIZE = FONTS.get("role_size", 15)
 
 
 # ----------------------------------------------------------------------------- data
 CACHE_FILE = Path(__file__).parent / ".cache.json"
 CACHE = {}
 if "--cached" in sys.argv:
-    for f in (CACHE_FILE, ROOT / "newspaper" / ".cache.json"):
+    for f in (CACHE_FILE,):
         if f.exists():
             CACHE = {**json.loads(f.read_text(encoding="utf-8")), **CACHE}
 
@@ -167,17 +172,32 @@ def dot_matrix(avatar_bytes, cx, cy, radius, cells=80):
     return "".join(paths)
 
 
-def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14):
+def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14, max_width=None):
     """One card-style button per profile (icon tile, site label, handle) with a passing shine.
 
     Self-contained: every button carries its own gradient/clip ids, so this can be dropped into
     any SVG. Driven entirely by the "profiles" list in profile.json.
+    If the row would be wider than max_width, it switches to a compact style (icon + handle,
+    no site label) and, if needed, a smaller handle font, so it never runs into the avatar.
     """
+    def widths(compact, cw):
+        if compact:
+            return [52 + len(p["handle"]) * cw for p in profiles]
+        return [66 + max(len(p["handle"]) * 9.2, len(p["site"]) * 7.0) for p in profiles]
+
+    compact, cw, fs = False, 9.2, 15.5
+    ws = widths(False, cw)
+    if max_width and sum(ws) + gap * (len(ws) - 1) > max_width:
+        compact, gap = True, 10
+        for cw, fs in ((8.6, 14.5), (8.0, 13.5), (7.4, 12.5)):
+            ws = widths(True, cw)
+            if sum(ws) + gap * (len(ws) - 1) <= max_width:
+                break
     out, px = [], x
     for i, prof in enumerate(profiles):
         site, handle = prof["site"], prof["handle"]
         col = SITE_COLORS.get(site, PERI)
-        w = 66 + max(len(handle) * 9.2, len(site) * 7.0)
+        w = ws[i]
         uid = f"pb{i}"
         icon = (f'<image href="{icons[site]}" x="{px + 13}" y="{y + 13}" width="28" height="28"/>' if site in icons
                 else f'<circle cx="{px + 27}" cy="{y + h / 2}" r="7" fill="{col}"/>')
@@ -191,8 +211,8 @@ def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14):
       <rect x="{px}" y="{y}" width="{w:.0f}" height="{h}" rx="14" fill="url(#{uid}f)" stroke="url(#{uid}s)" stroke-width="1.3"/>
       <rect x="{px + 8}" y="{y + 8}" width="38" height="38" rx="10" fill="#070a1f" stroke="{col}" stroke-opacity=".35"/>
       {icon}
-      <text x="{px + 56}" y="{y + 22}" class="pbsite" fill="{col}">{escape(site.upper())}</text>
-      <text x="{px + 56}" y="{y + 42}" class="pbhandle">{escape(handle)}</text>
+      {f'<text x="{px + 54}" y="{y + h / 2 + fs * .36:.1f}" class="pbhandle" style="font-size:{fs}px">{escape(handle)}</text>' if compact else
+       f'<text x="{px + 56}" y="{y + 22}" class="pbsite" fill="{col}">{escape(site.upper())}</text><text x="{px + 56}" y="{y + 42}" class="pbhandle">{escape(handle)}</text>'}
       <g clip-path="url(#{uid}c)"><rect class="shine" style="animation-delay:{3 + i * .35:.2f}s" x="{px - 60}" y="{y - 10}" width="34" height="{h + 20}" fill="#fff" opacity="0"/></g>
     </g>''')
         px += w + gap
@@ -212,7 +232,7 @@ def header(data):
     W, H = 1200, 560
     cx, cy, R = 900, 248, 186
     user, repos, langs = data["user"], data["repos"], data["langs"]
-    pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9)
+    pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9, max_width=615)
     stats = [("REPOSITORIES", len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
@@ -247,9 +267,9 @@ def header(data):
   <style>
     .mono {{ font-family: {MONO}; }}
     .tag {{ font-family: {MONO}; font-size: 11px; letter-spacing: 3px; fill: #5f6a9a; }}
-    .hello {{ font-family: {MONO}; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
-    .name {{ font-family: {PIXEL}; font-size: 60px; font-weight: 700; }}
-    .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
+    .hello {{ font-family: {MONO}; font-size: {HELLO_SIZE}px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
+    .name {{ font-family: {PIXEL}; font-size: {NAME_SIZE}px; font-weight: 700; }}
+    .role {{ font-family: {MONO}; font-size: {ROLE_SIZE}px; font-weight: 700; fill: #e9edff; }}
     {BUTTON_CSS}
     .status {{ font-family: {MONO}; font-size: 12.5px; fill: #a9b6ff; letter-spacing: .3px; }}
     .ping {{ transform-box: fill-box; transform-origin: center; animation: ping 2s ease-out infinite; }}
@@ -298,8 +318,8 @@ def header(data):
     </g>
     <text x="70" y="374" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}{f'<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan>' if LOCATION else ""}</text>
     {f'<g class="fade" style="animation-delay:2.4s"><circle class="ping" cx="76" cy="403" r="7" fill="#3fb950" opacity=".25"/><circle cx="76" cy="403" r="4" fill="#3fb950"/><text x="90" y="407.5" class="status">{escape(STATUS)}</text></g>' if STATUS else ""}
-    {"".join(pills)}
 
+    {"".join(pills)}
     <path d="M70 440H{W - 70}" stroke="#232a55"/>
     {stat_svg}
   </g>
@@ -353,7 +373,7 @@ def galaxy(data):
         return (x + off[0], y + off[1], x + off[0] + g["w"], y + off[1] + g["h"])
 
     def hits(a, b):
-        return not (a[2] + 8 < b[0] or b[2] + 8 < a[0] or a[3] + 5 < b[1] or b[3] + 5 < a[1])
+        return not (a[2] + 3 < b[0] or b[2] + 3 < a[0] or a[3] + 2 < b[1] or b[3] + 2 < a[1])
 
     def layout(order_rng):
         """Place repos along their arms (shuffled order) and give each tag its best fixed offset."""
@@ -373,12 +393,14 @@ def galaxy(data):
                 stars.append(st_)
                 if r["name"] in GALAXY_LABELS:
                     name = short(r["name"])
-                    named.append(dict(st_, name=name, w=len(name) * 7.0 + 16, h=20))
+                    named.append(dict(st_, name=name, w=len(name) * 6.6 + 14, h=19))
         total, placed = 0, []
         for g in sorted(named, key=lambda g: -g["size"]):
             gap = g["size"] + 6
             options = [(gap, -g["h"] / 2), (-gap - g["w"], -g["h"] / 2), (gap, -g["h"] - 2), (gap, 2),
-                       (-gap - g["w"], -g["h"] - 2), (-gap - g["w"], 2), (-g["w"] / 2, -g["h"] - gap), (-g["w"] / 2, gap)]
+                       (-gap - g["w"], -g["h"] - 2), (-gap - g["w"], 2), (-g["w"] / 2, -g["h"] - gap), (-g["w"] / 2, gap),
+                       (gap, -g["h"] - 14), (gap, 14), (-gap - g["w"], -g["h"] - 14), (-gap - g["w"], 14),
+                       (-g["w"] / 2, -g["h"] - gap - 12), (-g["w"] / 2, gap + 12)]
 
             def cost(off):
                 c = 0
@@ -403,6 +425,8 @@ def galaxy(data):
         if cand[0] < best[0]:
             best = cand
     _, stars_, named = best
+    if best[0]:
+        print(f"  galaxy: name tags touch in {best[0] // 3} orbit step(s); fewer galaxy_labels would clear it")
 
     for st_ in stars_:
         cls = f"o{len(bodies)}"
@@ -418,8 +442,8 @@ def galaxy(data):
 
     tags = [
         f'<g class="{g["cls"]}"><g transform="translate({g["off"][0]:.1f} {g["off"][1]:.1f})">'
-        f'<rect width="{g["w"]:.1f}" height="{g["h"]}" rx="10" fill="#070a1f" fill-opacity=".9" stroke="{g["col"]}" stroke-opacity=".85"/>'
-        f'<text x="8" y="14.3" class="lbl">{escape(g["name"])}</text></g></g>'
+        f'<rect width="{g["w"]:.1f}" height="{g["h"]}" rx="9.5" fill="#070a1f" fill-opacity=".9" stroke="{g["col"]}" stroke-opacity=".85"/>'
+        f'<text x="7" y="13.6" class="lbl">{escape(g["name"])}</text></g></g>'
         for g in tags]
 
     legend = "".join(
@@ -448,7 +472,7 @@ def galaxy(data):
     .note {{ font-family: {SANS}; font-size: 11.5px; fill: #8a94c4; }}
     .leg {{ font-family: {SANS}; font-size: 13px; font-weight: 600; fill: #e8ecff; }}
     .pct {{ font-family: {MONO}; font-size: 11px; fill: #a9b6ff; }}
-    .lbl {{ font-family: {MONO}; font-size: 12px; font-weight: 700; fill: #ffffff; }}
+    .lbl {{ font-family: {MONO}; font-size: 11.3px; font-weight: 700; fill: #ffffff; }}
     .lbl2 {{ font-family: {MONO}; font-size: 10.5px; font-weight: 500; fill: #c9d0f5; }}
     .spin {{ transform-origin: 0 0; animation: spin {GALAXY_SECONDS}s linear infinite; }}
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
@@ -458,7 +482,7 @@ def galaxy(data):
   </style>
   <g clip-path="url(#card)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
-    {stars_bg(rng, W, H, 80)}
+    {stars_bg(rng, W, H, 170)}
     <ellipse cx="{cx}" cy="{cy}" rx="320" ry="160" fill="url(#neb)" transform="rotate({tilt} {cx} {cy})"/>
     <g transform="translate({cx} {cy}) rotate({tilt}) scale(1 {squash})"><g class="spin">{"".join(dust)}</g></g>
     <g class="breath"><ellipse cx="{cx}" cy="{cy}" rx="56" ry="28" fill="url(#core)" transform="rotate({tilt} {cx} {cy})"/>

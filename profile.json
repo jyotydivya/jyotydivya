@@ -3,6 +3,16 @@
   "role": "AI & Full-Stack Developer",
   "location": "",
   "status": "Currently building offline-first AI desktop assistants",
+  "fonts": {
+    "_comment": "Fonts must be installed on the viewer's computer (GitHub can't load web fonts into these images). Always end with a generic family: monospace, sans-serif or serif.",
+    "name": "'Courier New', Consolas, 'Liberation Mono', monospace",
+    "name_size": 60,
+    "hello_size": 15,
+    "role_size": 16,
+    "labels": "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+    "text": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
+    "_sizes": "Sizes in px. Safe ranges: name_size 50-68, hello_size 11-18, role_size 13-20 (bigger can run into the avatar or the buttons)."
+  },
   "taglines": [
     "Building AI that runs offline, right on your desk.",
     "Full-stack apps with React, Node & MongoDB.",
@@ -12,13 +22,27 @@
   "footer_text": "Build. Learn. Repeat.",
   "profiles": [
     {
+      "site": "LinkedIn",
+      "handle": "divya-jyoty",
+      "url": "https://www.linkedin.com/in/divya-jyoty/",
+      "icon": "https://skillicons.dev/icons?i=linkedin"
+    },
+    {
+      "site": "LeetCode",
+      "handle": "jyotydivya844",
+      "url": "https://leetcode.com/u/jyotydivya844/",
+      "icon": "https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg"
+    },
+    {
       "site": "GitHub",
       "handle": "jyotydivya",
+      "url": "https://github.com/jyotydivya",
       "icon": "https://skillicons.dev/icons?i=github"
     },
     {
       "site": "Portfolio",
       "handle": "myportfolio",
+      "url": "https://myportfolio-nq2b.onrender.com/",
       "icon": "https://api.iconify.design/mdi/web.svg?color=%238DA2FF"
     }
   ],
