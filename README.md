@@ -168,7 +168,7 @@
       <br /><b>GitHub</b><br /><sub>jyotydivya</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://myportfolio-nq2b.onrender.com/"><img height="40" src="https://api.iconify.design/mdi/web.svg?color=%238DA2FF" alt="Portfolio" /></a>
+      <a href="https://myportfolio-nq2b.onrender.com/"><img width="40" height="40" src="./assets/portfolio.svg" alt="Portfolio" /></a>
       <br /><b>Portfolio</b><br /><sub>myportfolio</sub>
     </td>
   </tr>
