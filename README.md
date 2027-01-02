@@ -168,7 +168,7 @@
       <br /><b>GitHub</b><br /><sub>jyotydivya</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://myportfolio-nq2b.onrender.com/"><img width="40" height="40" src="./assets/portfolio.svg" alt="Portfolio" /></a>
+      <a href="https://jyotydivya.vercel.app"><img width="40" height="40" src="./assets/portfolio.svg" alt="Portfolio" /></a>
       <br /><b>Portfolio</b><br /><sub>myportfolio</sub>
     </td>
   </tr>
